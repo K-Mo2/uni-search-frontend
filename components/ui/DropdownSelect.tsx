@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { ChevronDown, Check } from "lucide-react";
+import { ChevronDown, Check, X } from "lucide-react";
 import { GenericSelectProps, SelectOption } from "@/lib/types/types";
 
 const GenericSelect: React.FC<GenericSelectProps> = ({
@@ -9,7 +9,6 @@ const GenericSelect: React.FC<GenericSelectProps> = ({
   options,
   placeholder = "Select option",
   label,
-  clearable = true,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -21,18 +20,19 @@ const GenericSelect: React.FC<GenericSelectProps> = ({
   const selectedOption = normalizedOptions.find((opt) => opt.value === value);
 
   const handleSelect = (optionValue: string) => {
-    if (clearable && optionValue === value) {
-      onChange(null);
-    } else {
-      onChange(optionValue);
-    }
+    onChange(optionValue);
     setIsOpen(false);
+  };
+
+  const handleClear = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onChange(null);
   };
 
   return (
     <div className="w-full">
       {label && (
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-gray-700 mb-2 ml-2">
           {label}
         </label>
       )}
@@ -42,7 +42,7 @@ const GenericSelect: React.FC<GenericSelectProps> = ({
           type="button"
           onClick={() => setIsOpen(!isOpen)}
           className={`w-full px-4 py-3 text-left text-[15px] border rounded-lg 
-                    bg-white transition-all flex items-center justify-between
+                    bg-white transition-all flex items-center justify-between gap-2
                     ${
                       isOpen
                         ? "border-blue-500 ring-2 ring-blue-500/20"
@@ -50,11 +50,23 @@ const GenericSelect: React.FC<GenericSelectProps> = ({
                     }
                     ${!selectedOption ? "text-gray-400" : "text-gray-700"}`}
         >
-          <span>{selectedOption ? selectedOption.label : placeholder}</span>
-          <ChevronDown
-            className={`h-5 w-5 text-gray-400 transition-transform duration-200 
-                      ${isOpen ? "rotate-180" : ""}`}
-          />
+          <span className="flex-1 truncate">
+            {selectedOption ? selectedOption.label : placeholder}
+          </span>
+          <div className="flex items-center gap-1 shrink-0">
+            {value && (
+              <div
+                onClick={handleClear}
+                className="p-1 hover:bg-gray-100 rounded-full transition-colors"
+              >
+                <X className="h-4 w-4 text-gray-400 hover:text-gray-600" />
+              </div>
+            )}
+            <ChevronDown
+              className={`h-5 w-5 text-gray-400 transition-transform duration-200 
+                        ${isOpen ? "rotate-180" : ""}`}
+            />
+          </div>
         </button>
 
         {isOpen && (

@@ -13,8 +13,8 @@ export interface University {
   name: string;
   country: string;
   region: string;
-  subject_rank: string;
-  global_rank: string;
+  subject_rank_2025: string;
+  global_rank_2026: string;
 }
 
 export interface SearchMetadata {
@@ -30,8 +30,8 @@ export interface SearchResult {
 }
 
 export interface SearchAutocompleteProps {
-  inputValue: string;
-  setInputValue: (value: string) => void;
+  inputValue: Subject;
+  setInputValue: (value: Subject) => void;
 }
 
 export interface SelectOption {
@@ -46,4 +46,13 @@ export interface GenericSelectProps {
   placeholder?: string;
   label?: string;
   clearable?: boolean;
+}
+
+export interface UniversityCardProps {
+  institutionName: string;
+  subjectName: string;
+  subjectRank: string;
+  country: string;
+  globalRank: string;
+  imageUrl?: string;
 }

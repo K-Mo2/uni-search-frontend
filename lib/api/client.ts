@@ -31,23 +31,29 @@ export const getDestinations = async () => {
 
 export const getSearchResults = async (
   subjectId: number,
-  destination?: string,
+  region?: string,
+  country?: string,
   topN?: number
 ) => {
   try {
-    const response = await apiClient.get<SearchResult[]>("/search", {
+    const response = await apiClient.get<SearchResult>("/search", {
       params: {
         subject_id: subjectId,
-        destination: destination,
+        region: region,
+        country: country,
         top_n: topN,
         page: 1,
         page_size: 20,
       },
     });
+    console.log("getSearchResults", response.data);
     return response.data;
   } catch (error) {
     console.error("Error fetching search results:", error);
-    return [];
+    return {
+      universities: [],
+      metadata: { total_count: 0, page: 1, page_size: 20, total_pages: 0 },
+    };
   }
 };
 

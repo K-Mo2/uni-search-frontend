@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { Search, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { getSubjects } from "@/lib/api/client";
-import { SearchAutocompleteProps } from "@/lib/types/types";
+import { SearchAutocompleteProps, Subject } from "@/lib/types/types";
 
 const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
   inputValue,
@@ -21,9 +21,11 @@ const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
 
   // Filter results based on input
   const filteredResults =
-    inputValue.trim() && subjects
+    inputValue.subject_name.trim() && subjects
       ? subjects.filter((subject) =>
-          subject.subject_name.toLowerCase().includes(inputValue.toLowerCase())
+          subject.subject_name
+            .toLowerCase()
+            .includes(inputValue.subject_name.toLowerCase())
         )
       : [];
 
@@ -71,7 +73,7 @@ const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
       case "Enter":
         e.preventDefault();
         if (highlightedIndex >= 0 && filteredResults[highlightedIndex]) {
-          handleSelect(filteredResults[highlightedIndex].subject_name);
+          handleSelect(filteredResults[highlightedIndex]);
         }
         break;
       case "Escape":
@@ -81,7 +83,7 @@ const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
     }
   };
 
-  const handleSelect = (value: string) => {
+  const handleSelect = (value: Subject) => {
     setInputValue(value);
     setIsOpen(false);
     setHighlightedIndex(-1);
@@ -90,7 +92,7 @@ const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
   };
 
   const handleClear = () => {
-    setInputValue("");
+    setInputValue({ id: 0, subject_name: "" });
     setIsOpen(false);
     setHighlightedIndex(-1);
     inputRef.current?.focus();
@@ -98,7 +100,7 @@ const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    setInputValue(value);
+    setInputValue({ id: 0, subject_name: value });
     setIsOpen(value.trim().length > 0);
     setHighlightedIndex(-1);
   };
@@ -112,11 +114,14 @@ const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
           <input
             ref={inputRef}
             type="text"
-            value={inputValue}
+            value={inputValue.subject_name}
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
             onFocus={() => {
-              if (inputValue.trim() && filteredResults.length > 0) {
+              if (
+                inputValue.subject_name.trim() &&
+                filteredResults.length > 0
+              ) {
                 setIsOpen(true);
               }
             }}
@@ -148,22 +153,22 @@ const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
               {filteredResults.map((result, index) => {
                 // Highlight matching text
                 const lowerResult = result.subject_name.toLowerCase();
-                const lowerInput = inputValue.toLowerCase();
+                const lowerInput = inputValue.subject_name.toLowerCase();
                 const matchIndex = lowerResult.indexOf(lowerInput);
 
                 const beforeMatch = result.subject_name.slice(0, matchIndex);
                 const match = result.subject_name.slice(
                   matchIndex,
-                  matchIndex + inputValue.length
+                  matchIndex + inputValue.subject_name.length
                 );
                 const afterMatch = result.subject_name.slice(
-                  matchIndex + inputValue.length
+                  matchIndex + inputValue.subject_name.length
                 );
 
                 return (
                   <button
                     key={index}
-                    onClick={() => handleSelect(result.subject_name)}
+                    onClick={() => handleSelect(result)}
                     onMouseEnter={() => setHighlightedIndex(index)}
                     className={`w-full text-left px-4 py-3 text-[15px] transition-colors
                               ${
@@ -195,17 +200,19 @@ const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
         )}
 
         {/* No results */}
-        {isOpen && inputValue.trim() && filteredResults.length === 0 && (
-          <div
-            ref={dropdownRef}
-            className="absolute z-50 w-full mt-2 bg-white border border-gray-200 rounded-lg 
+        {isOpen &&
+          inputValue.subject_name.trim() &&
+          filteredResults.length === 0 && (
+            <div
+              ref={dropdownRef}
+              className="absolute z-50 w-full mt-2 bg-white border border-gray-200 rounded-lg 
                      shadow-lg p-4 animate-in fade-in slide-in-from-top-2 duration-200"
-          >
-            <p className="text-sm text-gray-500 text-center py-2">
-              No programs found for {inputValue}
-            </p>
-          </div>
-        )}
+            >
+              <p className="text-sm text-gray-500 text-center py-2">
+                No programs found for {inputValue.subject_name}
+              </p>
+            </div>
+          )}
       </div>
     </div>
   );
